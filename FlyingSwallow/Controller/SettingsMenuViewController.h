@@ -22,6 +22,7 @@
 #import "FSSlider.h"
 #import "Settings.h"
 #import "ChannelSettingsViewController.h"
+#import <WebKit/WebKit.h>
 
 #define kNotificationDismissSettingsMenuView @"NotificationDissmissSettingsView"
 
@@ -48,7 +49,7 @@ enum ChannelListTableViewSection {
 };
 
 
-@interface SettingsMenuViewController : UIViewController <UIScrollViewDelegate, UITableViewDelegate, UITableViewDataSource, UIWebViewDelegate>{
+@interface SettingsMenuViewController : UIViewController <UIScrollViewDelegate, UITableViewDelegate, UITableViewDataSource, WKNavigationDelegate>{
     IBOutlet UILabel *pageTitleLabel;
     
     IBOutlet UIView *peripheralView;
@@ -97,7 +98,7 @@ enum ChannelListTableViewSection {
     IBOutlet UILabel *rudderDeadBandTitleLabel;
     IBOutlet FSSlider *rudderDeadBandSlider;
     IBOutlet UILabel *rudderDeadBandLabel;
-    IBOutlet UIWebView *aboutWebView;
+    IBOutlet WKWebView *aboutWebView;
 
     IBOutlet UITableView *peripheralListTableView;
     IBOutlet UIButton *peripheralListScanButton;
@@ -135,6 +136,7 @@ enum ChannelListTableViewSection {
 
 
 @end
+
 
 
 

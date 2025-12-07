@@ -30,7 +30,7 @@ typedef enum{
 	ViewBlockViewMAX
 }HudViewBlockView;
 
-float accelero_rotation[3][3];
+extern float accelero_rotation[3][3];
 
 @interface HudViewController : UIViewController<SettingMenuViewControllerDelegate>{
     IBOutlet UILabel *batteryLevelLabel;

@@ -29,6 +29,7 @@
 #import <MediaPlayer/MediaPlayer.h>
 #import <CoreMotion/CoreMotion.h>
 
+float accelero_rotation[3][3];
 
 
 
@@ -1883,3 +1884,4 @@ static inline float sign(float value)
 
 
 @end
+

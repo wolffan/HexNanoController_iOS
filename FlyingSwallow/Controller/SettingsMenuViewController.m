@@ -25,6 +25,7 @@
 #import "BleSerialManager.h"
 #import "Transmitter.h"
 #import "OSDCommon.h"
+#import <WebKit/WebKit.h>
 
 #define kAileronElevatorMaxDeadBandRatio 0.2
 #define kRudderMaxDeadBandRatio 0.2
@@ -40,7 +41,7 @@ typedef enum settings_alert_dialog{
     settings_alert_dialog_calibrate_acc
 }settings_alert_dialog;
 
-@interface SettingsMenuViewController (){
+@interface SettingsMenuViewController ()<WKNavigationDelegate>{
     UITableViewCell *reorderTableViewCell;
     
     NSMutableArray *pageViewArray;
@@ -57,6 +58,8 @@ typedef enum settings_alert_dialog{
     CBPeripheral *selectedPeripheral;
     
     BOOL isTryingConnect;
+    
+    WKWebView *_realWebView;
 }
 
 - (id)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil;
@@ -191,7 +194,21 @@ typedef enum settings_alert_dialog{
     }
     
     NSURLRequest *request = [NSURLRequest requestWithURL:aboutFileURL];
-    [aboutWebView loadRequest:request];
+    // Remove existing UIWebView from its superview if any
+    [aboutWebView removeFromSuperview];
+    WKWebView *webView = [[WKWebView alloc] initWithFrame:aboutWebView.frame];
+    webView.navigationDelegate = self;
+    [aboutPageView addSubview:webView];
+    webView.translatesAutoresizingMaskIntoConstraints = NO;
+    // Pin all edges to superview
+    [NSLayoutConstraint activateConstraints:@[
+        [webView.topAnchor constraintEqualToAnchor:aboutPageView.topAnchor],
+        [webView.bottomAnchor constraintEqualToAnchor:aboutPageView.bottomAnchor],
+        [webView.leadingAnchor constraintEqualToAnchor:aboutPageView.leadingAnchor],
+        [webView.trailingAnchor constraintEqualToAnchor:aboutPageView.trailingAnchor],
+    ]];
+    [webView loadRequest:request];
+    _realWebView = webView;
     
     [self updateSettingsUI];
     
@@ -414,6 +431,7 @@ typedef enum settings_alert_dialog{
     [beginnerModeTitleLabel release];
     [headfreeModeTitleLabel release];
     [headfreeModeSwitchButton release];
+    [_realWebView release];
     [super dealloc];
 }
 
@@ -451,18 +469,6 @@ typedef enum settings_alert_dialog{
 - (void)updateAileronElevatorDeadBandSlider{
     aileronElevatorDeadBandSlider.value = settings.aileronDeadBand / (float)kAileronElevatorMaxDeadBandRatio;
 }
-
-
-#pragma mark UIWebViewDelegate Methods
-- (BOOL)webView:(UIWebView *)webView shouldStartLoadWithRequest:(NSURLRequest *)request navigationType:(UIWebViewNavigationType)navigationType {
-	if (navigationType == UIWebViewNavigationTypeLinkClicked) {
-		[[UIApplication sharedApplication] openURL:[request URL]];
-		return NO;
-	} else {
-		return YES;
-	}
-}
-#pragma mark UIWebViewDelegate Methods end
 
 
 #pragma mark UITableViewDelegate Methods
@@ -920,4 +926,15 @@ typedef enum settings_alert_dialog{
 }
 #pragma mark UIAlertViewDelegate Methods end
 
+
+- (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
+    if (navigationAction.navigationType == WKNavigationTypeLinkActivated && navigationAction.request.URL) {
+        [[UIApplication sharedApplication] openURL:navigationAction.request.URL];
+        decisionHandler(WKNavigationActionPolicyCancel);
+    } else {
+        decisionHandler(WKNavigationActionPolicyAllow);
+    }
+}
+
 @end
+
